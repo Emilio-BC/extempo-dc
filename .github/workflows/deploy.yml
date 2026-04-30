@@ -31,15 +31,10 @@ jobs:
     - name: Build, tag y push a ECR
       env:
         ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        IMAGE_TAG: latest
       run: |
-        # Este comando busca el Dockerfile automaticamente en cualquier carpeta
-        DOCKERFILE_PATH=$(find . -name "Dockerfile" | head -n 1)
-        CONTEXT_DIR=$(dirname $DOCKERFILE_PATH)
-        
-        echo "Construyendo desde: $CONTEXT_DIR"
-        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:latest $CONTEXT_DIR
-        docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
-
-    - name: Forzar despliegue en ECS
-      run: |
-        aws ecs update-service --cluster ${{ env.ECS_CLUSTER }} --service ${{ env.ECS_SERVICE }} --force-new-deployment
+        # Ir directamente a la carpeta del dashboard
+        cd dc-dashboard
+        # Construir usando el Dockerfile que está ahí dentro
+        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+        docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
