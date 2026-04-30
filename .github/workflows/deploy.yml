@@ -32,8 +32,12 @@ jobs:
       env:
         ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
       run: |
-        cd dc-dashboard
-        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
+        # Este comando busca el Dockerfile automaticamente en cualquier carpeta
+        DOCKERFILE_PATH=$(find . -name "Dockerfile" | head -n 1)
+        CONTEXT_DIR=$(dirname $DOCKERFILE_PATH)
+        
+        echo "Construyendo desde: $CONTEXT_DIR"
+        docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:latest $CONTEXT_DIR
         docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
 
     - name: Forzar despliegue en ECS
